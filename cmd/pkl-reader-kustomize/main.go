@@ -7,7 +7,7 @@ import (
 )
 
 var (
-	Version   = "0.1.6"
+	Version   = "0.1.7"
 	_, _, run = shared.New(shared.Spec{
 		SchemeSuffix: "kustomize",
 		Name:         "pkl-reader-kustomize",
