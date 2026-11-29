@@ -12,6 +12,7 @@ k8sImportPath: String = "@k8s"
 baseApiGroup: String = "k8s.io"
 local baseApiGroupModulePrefix = baseApiGroup.split(".").reverse().join(".")
 generateSchema: Boolean = false
+openModules: Boolean = false
 converters: Mapping<String, Mapping<List<String>, Module | Class | TypeAlias>>?
 build: kustomize.Build
 logPaths: Boolean? = false
@@ -33,6 +34,15 @@ fixed modules: Listing<ModuleGenerator> = new {
         version = _version
         converters = module.converters?.getOrNull(crd.metadata.name) ?? new Mapping {}
         logPaths = false
+        when (module.openModules) {
+          moduleNode {
+            declaration {
+              moduleHeader {
+                modifiers = new { "open" }
+              }
+            }
+          }
+        }
       }
     }
   }
@@ -48,7 +58,19 @@ output {
   text = throw("The JSON schema generator only works with multiple-file output.")
   files {
     when (generateSchema) {
-      ["k8sSchema.pkl"] = schema.moduleNode.output
+      ["k8sSchema.pkl"] =
+        (
+          if (openModules)
+            (schema.moduleNode) {
+              declaration {
+                moduleHeader {
+                  modifiers = new { "open" }
+                }
+              }
+            }
+          else
+            schema.moduleNode
+        ).output
     }
     for (mod in modules) {
       ["\(mod.moduleName.replaceFirst(Regex(#"^\#(baseApiGroupModulePrefix)\."#), "").split(".").join("/")).pkl"] =
