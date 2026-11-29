@@ -1,4 +1,4 @@
-@ModuleInfo { minPklVersion = "0.30.0" }
+@ModuleInfo { minPklVersion = "0.31.0" }
 @go.Package { name = "github.com/RedL0tus/pkl-reader-kustomize/internal/msg" }
 abstract module kustomize.kustomize
 
@@ -8,7 +8,7 @@ import "pkl:yaml"
 
 import "@deepToTyped/deepToTyped.pkl"
 import "@go/go.pkl"
-import "@k8s.contrib/convert.pkl"
+import "@k8s.contrib/Converter.pkl"
 import "@k8s/K8sResource.pkl"
 import "@uri/URI.pkl"
 
@@ -50,7 +50,7 @@ class Build extends Request {
     read?(requestUri.toString())?.text ?? throw("Failed to build kustomize manifests")
   hidden fixed manifests = new yaml.Parser { useMapping = true }.parseAll(text) as List<Mapping?>
 
-  local converter = (convert) { customResourceTemplates = outer.additionalCustomResources }
+  local converter = new Converter { customResourceTemplates = outer.additionalCustomResources }
 
   hidden fixed resources: Mapping<String, K8sResource> = new {
     for (manifest in manifests) {
